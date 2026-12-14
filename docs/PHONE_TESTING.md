@@ -2,7 +2,7 @@
 
 **Purpose:** Verify that a GitHub Actions-produced APK installs and the current application shell behaves correctly on a real Android phone.
 
-This is a manual smoke-test checklist for the current M0 foundation. It is not a claim that image import, editing, processing or export features exist.
+This is a manual smoke-test checklist for the foundation build. It is not a claim that image import, editing, processing or export features exist.
 
 ## Get the APK
 
@@ -24,7 +24,7 @@ The workflow artifact is retained for 14 days. It is a preview APK for direct de
 
 If Android reports that the package conflicts with an already installed copy, check whether that copy was signed with a different key. Only uninstall the older test copy when its local app data is no longer needed.
 
-## M0 phone smoke test
+## Foundation phone smoke test
 
 Record each item as **Pass**, **Fail** or **Not tested**.
 
@@ -35,15 +35,21 @@ Record each item as **Pass**, **Fail** or **Not tested**.
 | P03 | Home screen | Brand header, hero section and four workspace cards render. |
 | P04 | Screen fit | Text and cards remain readable; no content is clipped horizontally on the device. |
 | P05 | Scrolling | The page scrolls smoothly to the local-first note and footer. |
-| P06 | System bars | Status/navigation areas remain legible and do not obscure important content. |
+| P06 | System bars and safe areas | Status icons sit entirely above the PixelPrep brand header; the header, scroll content and footer do not sit beneath system UI or the navigation area. |
 | P07 | Background and resume | Switching to another app and returning does not crash or corrupt the screen. |
 | P08 | Relaunch | Force-stopping and reopening the app returns to the home screen without a crash. |
 | P09 | Offline launch | With airplane mode enabled, the app still opens and displays its current shell. |
 | P10 | Permissions | The current shell does not unexpectedly ask for photo, media, camera or location permissions. |
 
-## Not part of M0
+## 0.1.0 observation and 0.1.1 retest
 
-The current shell does not yet implement image selection, media permissions, image decoding, editing controls, file export, saved projects or batch processing. Do not mark those workflows as passed during this smoke test.
+The first physical-device launch and home-screen rendering were successful. The supplied screenshots revealed that the Android status bar overlaps the top brand/header area. Version 0.1.1 adds a root safe-area provider and applies safe-area insets around the home screen.
+
+P06 must be retested on the 0.1.1 APK. Check both the top status-bar boundary and the bottom navigation area. Do not mark this correction as verified until it has been observed on the physical phone.
+
+## Not part of the foundation build
+
+The current shell does not yet implement image selection, media permissions, image decoding, editing controls, file export, saved projects or batch processing. Do not mark those workflows as passed during the foundation smoke test.
 
 ## Report a result
 
