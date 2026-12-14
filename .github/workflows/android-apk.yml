@@ -1,0 +1,127 @@
+name: Android Preview APK
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "apk-v*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-preview-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-apk:
+    name: Build installable Android APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Verify one-time EAS setup
+        shell: bash
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          if [[ -z "${EXPO_TOKEN}" ]]; then
+            echo "::error::Missing EXPO_TOKEN. Add an Expo access token under Settings > Secrets and variables > Actions > Repository secrets."
+            exit 1
+          fi
+
+          if [[ ! -f package-lock.json ]]; then
+            echo "::error::Missing package-lock.json. Run npm install locally, commit package-lock.json, and push it before building."
+            exit 1
+          fi
+
+          PROJECT_ID="$(node -e "const c=require('./app.json').expo; process.stdout.write(c.extra?.eas?.projectId ?? '')")"
+          if [[ -z "${PROJECT_ID}" ]]; then
+            echo "::error::This app is not linked to an Expo project. Run 'npx eas-cli@latest init' locally, commit the updated app.json, and push it."
+            exit 1
+          fi
+
+      - name: Set up Expo and EAS CLI
+        uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          packager: npm
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Check Expo SDK compatibility
+        run: npm run check:expo
+
+      - name: Run TypeScript validation
+        run: npm run typecheck
+
+      - name: Verify Android JavaScript bundle
+        run: npm run export:android
+
+      - name: Build preview APK with EAS
+        run: eas build --platform android --profile preview --non-interactive --wait --json > eas-build.json
+
+      - name: Extract completed EAS build ID
+        id: eas-build
+        shell: bash
+        run: |
+          set -euo pipefail
+          BUILD_ID="$(node -e "const fs=require('node:fs'); const v=JSON.parse(fs.readFileSync('eas-build.json','utf8')); const b=Array.isArray(v) ? v[v.length-1] : v; if (!b?.id) process.exit(2); process.stdout.write(b.id);")"
+          echo "build_id=${BUILD_ID}" >> "$GITHUB_OUTPUT"
+          echo "EAS build ID: ${BUILD_ID}"
+
+      - name: Download the APK from EAS
+        shell: bash
+        env:
+          BUILD_ID: ${{ steps.eas-build.outputs.build_id }}
+        run: |
+          set -euo pipefail
+          eas build:download --build-id "$BUILD_ID" --non-interactive --json > eas-download.json
+
+          node <<'NODE'
+          const fs = require("node:fs");
+          const path = require("node:path");
+          const result = JSON.parse(fs.readFileSync("eas-download.json", "utf8"));
+          if (!result.path || !fs.existsSync(result.path)) {
+            throw new Error("EAS CLI did not return an existing downloaded APK path.");
+          }
+          const output = path.resolve("PixelPrep-preview.apk");
+          fs.copyFileSync(result.path, output);
+          console.log(`APK saved to ${output} (${fs.statSync(output).size} bytes)`);
+          NODE
+
+      - name: Upload installable APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: PixelPrep-Android-preview-${{ github.run_number }}
+          path: PixelPrep-preview.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish build details
+        shell: bash
+        env:
+          BUILD_ID: ${{ steps.eas-build.outputs.build_id }}
+        run: |
+          {
+            echo "## PixelPrep Android preview"
+            echo
+            echo "- **EAS build:** `${BUILD_ID}`"
+            echo "- **Commit:** `${GITHUB_SHA}`"
+            echo "- **Artifact:** `PixelPrep-preview.apk`"
+            echo
+            echo "Download the APK from the Artifacts section at the bottom of this workflow run."
+            echo "Use docs/PHONE_TESTING.md for the physical-device smoke test."
+          } >> "$GITHUB_STEP_SUMMARY"
