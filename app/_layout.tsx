@@ -6,7 +6,7 @@ import { colors } from "@/theme/tokens";
 export default function RootLayout() {
   return (
     <>
-      <StatusBar style="light" backgroundColor={colors.ink} />
+      <StatusBar style="dark" />
       <Stack screenOptions={{
         headerShown: false,
         contentStyle: { backgroundColor: colors.canvas }
