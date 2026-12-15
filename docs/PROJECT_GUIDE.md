@@ -1,6 +1,6 @@
 # PixelPrep Mobile — Project Guide
 
-**Status:** M0 foundation has been built and installed on a physical Android device. The 0.1.1 update addresses a system-bar/safe-area issue observed during the first phone test. M1 feasibility work follows this correction.
+**Status:** M0 foundation is complete. Version 0.1.1 was installed and visually retested on a physical Android device; the reported status-bar overlap is corrected. M1 image-pipeline feasibility is in progress.
 
 ## Product definition
 
@@ -55,13 +55,15 @@ Proposed layers:
 - src/storage/: project state, edit history and file references.
 - src/theme/: design tokens and shared visual rules.
 
-The initial repository implements only the app shell, theme tokens and workspace catalogue. The other layers are destinations, not existing capabilities.
+The initial repository implements the app shell, theme tokens and workspace catalogue. M1 adds local benchmark preparation tooling; it does not yet implement in-app image processing.
 
 ### Image pipeline requirements
 
 The eventual pipeline must make explicit source URI ownership, dimensions and orientation, colour metadata, working representation and memory cost, deterministic processing order, preview/full-resolution execution, output format and destination, cancellation and cleanup.
 
 Screens should depend on a stable application-facing contract rather than a specific rendering engine. The engine decision comes after feasibility benchmarks.
+
+See [M1 Image Pipeline Feasibility](IMAGE_PIPELINE_FEASIBILITY.md) for the test protocol and candidate matrix.
 
 ### File safety
 
@@ -82,13 +84,17 @@ Screens should depend on a stable application-facing contract rather than a spec
 - [x] Install dependencies and generate the npm lockfile.
 - [x] Run local Expo validation and Android export.
 - [x] Produce and install an EAS preview APK on a physical Android device.
-- [ ] Retest Android system-bar/safe-area layout after the 0.1.1 correction.
+- [x] Retest Android system-bar/safe-area layout after the 0.1.1 correction.
 
 ### M1 — Image pipeline feasibility
-- [ ] Create JPEG, PNG, WebP, large-image and orientation test fixtures.
+- [x] Define local-only fixture corpus and naming convention.
+- [x] Add a dependency-free JPEG / PNG / WebP fixture-header inspector.
+- [x] Add unit tests for PNG, JPEG, EXIF orientation, WebP and unsupported input.
+- [x] Add fixture inspection and unit-test commands to the project.
+- [ ] Prepare the real fixture corpus on physical-device test machines.
 - [ ] Compare decoding and transformation approaches.
 - [ ] Measure memory, latency, thermal impact and output fidelity.
-- [ ] Verify metadata and colour-profile behavior.
+- [ ] Verify ICC / colour-profile and metadata behavior.
 - [ ] Define preview/full-resolution execution and cancellation.
 - [ ] Record an architecture decision before selecting an engine.
 

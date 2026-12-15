@@ -4,7 +4,7 @@
 
 PixelPrep Mobile is a native Android application built with Expo, React Native and TypeScript. It is a separate mobile implementation in the broader PixelPrep project family, with its own architecture, delivery cadence and platform-specific decisions.
 
-> **Project status:** M0 foundation APK has been installed and launched on a physical Android device. Version 0.1.1 addresses the reported Android system-bar/safe-area overlap. M1 image-pipeline feasibility is the next development milestone.
+> **Project status:** M0 foundation APK 0.1.1 has been installed and retested on a physical Android device, including the safe-area correction. M1 image-pipeline feasibility is now in progress. The initial M1 tooling inspects a local fixture corpus; it does not yet implement image editing or processing in the app.
 
 ## Product direction
 
@@ -25,12 +25,12 @@ The mobile product shares the original PixelPrep project's principles, but it is
 - React Native 0.89
 - React 19.3
 - TypeScript with strict checking
-- Expo Router
+- Expo Router and safe-area handling
 - EAS Build configuration
 - GitHub Actions validation and Android preview APK workflows
-- Root-level safe-area provider and safe-area-aware home screen
+- Dependency-free local image fixture inspector and unit tests for M1
 
-The initial screen is a product shell, not a claim that the listed workspaces are already functional.
+The home screen remains a product shell. The listed workspaces are not all functional yet.
 
 ## Getting started
 
@@ -48,27 +48,30 @@ npm install
 
 Commit the generated `package-lock.json`. CI and EAS Build use the committed lockfile for reproducible installs.
 
-### Start the development server
-
-```bash
-npx expo start
-```
-
-Open the project on an Android device using the QR code, or press `a` when an Android emulator is running.
-
 ### Validate the project
 
 ```bash
 npm run check:expo
 npm run typecheck
+npm run test:unit
 npm run export:android
 ```
+
+### Prepare and inspect image fixtures
+
+See [benchmarks/fixtures/README.md](benchmarks/fixtures/README.md) for the local fixture set. Fixture binaries are intentionally ignored by Git.
+
+```bash
+npm run inspect:image-fixtures
+```
+
+This reads image headers and reports dimensions, JPEG EXIF orientation, duplicate hashes and theoretical decoded pixel-buffer sizes. It does not decode images or measure Android memory. See [M1 Image Pipeline Feasibility](docs/IMAGE_PIPELINE_FEASIBILITY.md) for the full protocol.
 
 ## Android APK through GitHub Actions
 
 The repository contains two separate workflows:
 
-- **Android CI** runs on pushes and pull requests. It checks dependencies, TypeScript and the Android JavaScript bundle.
+- **Android CI** runs on pushes and pull requests. It checks dependencies, TypeScript, unit tests and the Android JavaScript bundle.
 - **Android Preview APK** is manually triggered from GitHub Actions (or by pushing an `apk-v*` tag). It asks EAS Build to compile an installable Android APK and uploads the APK as a workflow artifact.
 
 The APK is for direct device testing. The production profile creates an Android App Bundle (AAB) for a future store release; it is not used for the phone smoke-test loop.
@@ -109,13 +112,13 @@ EAS Build compiles the native Android app on Expo's cloud builders. This does no
 1. Open the repository's **Actions** tab.
 2. Select **Android Preview APK**.
 3. Choose **Run workflow** on the `main` branch.
-4. Wait for the job to finish successfully.
-5. Open the run summary and download the `PixelPrep-Android-preview-...` artifact.
+4. Wait for the run to complete successfully.
+5. Open the completed run and download the `PixelPrep-Android-preview-...` artifact.
 6. Extract `PixelPrep-preview.apk` and install it on your Android phone.
 
 The APK artifact is retained for 14 days. The build run also records the EAS build ID and source commit.
 
-See [Physical-device testing](docs/PHONE_TESTING.md) for the M0 smoke-test checklist.
+See [Physical-device testing](docs/PHONE_TESTING.md) for the foundation smoke-test checklist.
 
 ## Project structure
 
@@ -125,8 +128,10 @@ src/
   components/           Shared native UI components
   features/             Product feature areas
   theme/                Design tokens and visual foundations
+scripts/                Local benchmark utilities and tests
+benchmarks/             Local-only image fixtures and result templates
 docs/
-  decisions/            Recorded platform and product decisions
+  decisions/            Recorded platform and architecture decisions
 .github/workflows/      Continuous integration and APK builds
 ```
 
@@ -134,7 +139,7 @@ docs/
 
 The original desktop repository remains separate and unchanged. Do not copy Wails services, Windows-specific APIs or desktop UI code into this repository.
 
-The advanced Photo Lab direction is under product review. Its presence in planning or the starter UI does not mean that a full Lightroom-style feature set, RAW development, selective masking or any particular rendering engine has been approved or implemented. See the [Project Guide](docs/PROJECT_GUIDE.md) and [decision records](docs/decisions/README.md).
+The advanced Photo Lab direction is under product review. Its presence in planning or the starter UI does not mean that a full Lightroom-style feature set, RAW development, selective masking or any particular rendering engine has been approved or implemented. See the [Project Guide](docs/PROJECT_GUIDE.md), [M1 feasibility plan](docs/IMAGE_PIPELINE_FEASIBILITY.md) and [decision records](docs/decisions/README.md).
 
 ## Development principles
 
@@ -144,7 +149,7 @@ The advanced Photo Lab direction is under product review. Its presence in planni
 - Keep originals intact unless the user explicitly chooses otherwise.
 - Measure image pipeline memory use, performance and export fidelity on real Android hardware.
 - Add native modules only when the use case and Expo integration path are justified.
-- Record material scope and architecture changes as decision records.
+- Record material scope and architecture changes in decision records.
 
 ## License
 

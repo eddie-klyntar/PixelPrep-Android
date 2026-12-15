@@ -36,5 +36,8 @@ jobs:
       - name: TypeScript validation
         run: npm run typecheck
 
+      - name: Run dependency-free unit tests
+        run: npm run test:unit
+
       - name: Export Android bundle
         run: npm run export:android
