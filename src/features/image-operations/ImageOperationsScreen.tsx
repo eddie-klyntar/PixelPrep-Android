@@ -134,10 +134,11 @@ export default function ImageOperationsScreen() {
     setNotice(null);
 
     try {
-      const context = ImageManipulator.manipulate(workingUri);
+      const format = outputFormat(selected.mimeType);
+      const actions: ImageManipulator.Action[] = [];
 
       if (kind === "rotate") {
-        context.rotate(90);
+        actions.push({ rotate: 90 });
       } else {
         const longestEdge = Math.max(workingWidth, workingHeight);
         if (longestEdge <= MAX_EDGE) {
@@ -145,15 +146,16 @@ export default function ImageOperationsScreen() {
           return;
         }
         const scale = MAX_EDGE / longestEdge;
-        context.resize({
-          width: Math.max(1, Math.round(workingWidth * scale)),
-          height: Math.max(1, Math.round(workingHeight * scale)),
+        actions.push({
+          resize: {
+            width: Math.max(1, Math.round(workingWidth * scale)),
+            height: Math.max(1, Math.round(workingHeight * scale)),
+          },
         });
       }
 
-      const rendered = await context.renderAsync();
-      const format = outputFormat(selected.mimeType);
-      const result = await rendered.saveAsync({
+      // SDK 59's manipulateAsync API writes a new cache file; the source URI is untouched.
+      const result = await ImageManipulator.manipulateAsync(workingUri, actions, {
         format,
         compress: format === SaveFormat.PNG ? 1 : 0.92,
       });
@@ -372,7 +374,7 @@ const styles = StyleSheet.create({
   previewDimensions: { color: colors.inkSoft, fontSize: 10, fontWeight: "800", fontVariant: ["tabular-nums"] },
   imageFrame: { height: 300, borderRadius: radii.md, overflow: "hidden", backgroundColor: "#18211C", alignItems: "center", justifyContent: "center" },
   previewImage: { width: "100%", height: "100%" },
-  busyOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: "#18211CDD", alignItems: "center", justifyContent: "center", gap: spacing.md },
+  busyOverlay: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, backgroundColor: "#18211CDD", alignItems: "center", justifyContent: "center", gap: spacing.md },
   busyText: { color: colors.onInk, fontSize: 12, fontWeight: "700" },
   fileName: { color: colors.ink, fontSize: 12, fontWeight: "800" },
   fileMeta: { color: colors.muted, fontSize: 9, fontWeight: "700", letterSpacing: 0.35 },
