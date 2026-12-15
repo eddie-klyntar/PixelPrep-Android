@@ -4,7 +4,7 @@
 
 PixelPrep Mobile is a native Android application built with Expo, React Native and TypeScript. It is a separate mobile implementation in the broader PixelPrep project family, with its own architecture, delivery cadence and platform-specific decisions.
 
-> **Project status:** M0 foundation APK 0.1.1 has been installed and retested on a physical Android device, including the safe-area correction. M1 image-pipeline feasibility is now in progress. The initial M1 tooling inspects a local fixture corpus; it does not yet implement image editing or processing in the app.
+> **Project status:** M0 foundation is complete. The v0.2.0 Image Operations prototype introduces single-image selection, preview, 90° rotation, bounded resize, reset and system-share export. It is an initial vertical slice; batch processing and advanced editing are not implemented.
 
 ## Product direction
 
@@ -28,9 +28,8 @@ The mobile product shares the original PixelPrep project's principles, but it is
 - Expo Router and safe-area handling
 - EAS Build configuration
 - GitHub Actions validation and Android preview APK workflows
-- Dependency-free local image fixture inspector and unit tests for M1
-
-The home screen remains a product shell. The listed workspaces are not all functional yet.
+- Local-only image fixture inspector and M1 benchmark protocol
+- First native Image Operations workflow using the system photo picker, Expo ImageManipulator and Android share sheet
 
 ## Getting started
 
@@ -57,6 +56,17 @@ npm run test:unit
 npm run export:android
 ```
 
+### Use Image Operations
+
+1. Open PixelPrep and tap **Image Operations**.
+2. Choose one image from the Android system photo picker.
+3. Review the working preview, original dimensions and source file information.
+4. Rotate the image by 90 degrees or resize its longest edge to fit within 2048 pixels.
+5. Reset to the selected original at any time.
+6. Use **Share / export copy** to open Android's share sheet and choose a destination app.
+
+The selected source is never overwritten. Transformations create a new working file in the app cache. The first prototype exports through Android's share sheet; it does not yet provide a dedicated PixelPrep gallery album or a project library.
+
 ### Prepare and inspect image fixtures
 
 See [benchmarks/fixtures/README.md](benchmarks/fixtures/README.md) for the local fixture set. Fixture binaries are intentionally ignored by Git.
@@ -65,60 +75,19 @@ See [benchmarks/fixtures/README.md](benchmarks/fixtures/README.md) for the local
 npm run inspect:image-fixtures
 ```
 
-This reads image headers and reports dimensions, JPEG EXIF orientation, duplicate hashes and theoretical decoded pixel-buffer sizes. It does not decode images or measure Android memory. See [M1 Image Pipeline Feasibility](docs/IMAGE_PIPELINE_FEASIBILITY.md) for the full protocol.
+The inspector reads image headers and reports dimensions, JPEG EXIF orientation, duplicate hashes and theoretical decoded pixel-buffer sizes. It does not decode images or measure Android memory. See [M1 Image Pipeline Feasibility](docs/IMAGE_PIPELINE_FEASIBILITY.md) for the benchmark protocol.
 
-## Android APK through GitHub Actions
+## Android APK through EAS Build
 
-The repository contains two separate workflows:
+The preview profile creates an installable APK for direct device testing. Build it with:
 
-- **Android CI** runs on pushes and pull requests. It checks dependencies, TypeScript, unit tests and the Android JavaScript bundle.
-- **Android Preview APK** is manually triggered from GitHub Actions (or by pushing an `apk-v*` tag). It asks EAS Build to compile an installable Android APK and uploads the APK as a workflow artifact.
+```bash
+npx eas-cli@latest build --platform android --profile preview
+```
 
-The APK is for direct device testing. The production profile creates an Android App Bundle (AAB) for a future store release; it is not used for the phone smoke-test loop.
+EAS Build performs Android compilation on Expo's cloud builders. No local Android Studio, SDK, JDK or Gradle installation is required.
 
-### One-time Expo/EAS setup
-
-EAS Build compiles the native Android app on Expo's cloud builders. This does not require Android Studio, a local Android SDK, JDK or Gradle on your Windows PC.
-
-1. Install the project dependencies locally and generate the lockfile:
-
-   ```bash
-   npm install
-   ```
-
-2. Link this repository to an Expo Services project:
-
-   ```bash
-   npx eas-cli@latest login
-   npx eas-cli@latest init
-   ```
-
-   This adds `extra.eas.projectId` (and the project owner) to `app.json`. Commit and push the updated `app.json` and `package-lock.json`.
-
-3. Run the first preview build interactively once:
-
-   ```bash
-   npx eas-cli@latest build --platform android --profile preview
-   ```
-
-   This is still a cloud build. Complete any first-time Android signing/keystore prompts so EAS can store the build credentials for later non-interactive CI builds. Keep the keystore and credentials in EAS; never commit them.
-
-4. Create an Expo personal access token at [Expo Access Tokens](https://expo.dev/settings/access-tokens). Treat it like a password. Add it to this GitHub repository as a secret named `EXPO_TOKEN` under **Settings → Secrets and variables → Actions → Repository secrets**.
-
-5. Confirm `package-lock.json`, the EAS project ID in `app.json`, and the `EXPO_TOKEN` secret are all in place.
-
-### Build an APK
-
-1. Open the repository's **Actions** tab.
-2. Select **Android Preview APK**.
-3. Choose **Run workflow** on the `main` branch.
-4. Wait for the run to complete successfully.
-5. Open the completed run and download the `PixelPrep-Android-preview-...` artifact.
-6. Extract `PixelPrep-preview.apk` and install it on your Android phone.
-
-The APK artifact is retained for 14 days. The build run also records the EAS build ID and source commit.
-
-See [Physical-device testing](docs/PHONE_TESTING.md) for the foundation smoke-test checklist.
+The repository also includes GitHub Actions workflows for validation and optional automated APK builds. GitHub Actions are not required for manual EAS builds.
 
 ## Project structure
 

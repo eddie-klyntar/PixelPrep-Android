@@ -1,6 +1,6 @@
 # PixelPrep Mobile — Project Guide
 
-**Status:** M0 foundation is complete. Version 0.1.1 was installed and visually retested on a physical Android device; the reported status-bar overlap is corrected. M1 image-pipeline feasibility is in progress.
+**Status:** M0 foundation is complete. The 0.2.0 Image Operations vertical slice is under implementation and physical-device validation.
 
 ## Product definition
 
@@ -21,14 +21,26 @@ The original PixelPrep desktop repository remains separate and unchanged. This r
 
 Do not copy Wails services, Windows APIs or desktop UI into the Android app. Reuse product principles and portable domain rules where appropriate, but do not assume desktop services or Windows-specific implementations can be reused.
 
-## Workspace status in the initial UI
+## Workspace status
 
 | Workspace | Status | Meaning |
 | --- | --- | --- |
-| Image Operations | Milestone 01 | Candidate first vertical slice; implementation has not started. |
+| Image Operations | Active prototype | Pick one image, preview, rotate, resize within a pixel bound, reset and share/export a copy. |
 | Photo Lab | Scope review | Mobile-specific advanced editing proposal; not approved as a complete feature set. |
 | Creator Utilities | Planned | Individual tools need prioritisation. |
 | Batch Workflows | Planned | Depends on safe file handling and a stable processing pipeline. |
+
+## Image Operations v0.2.0 boundary
+
+The first vertical slice is intentionally small:
+- Select one image through Android's system photo picker.
+- Display a bounded preview and selected-file information.
+- Rotate the current working copy clockwise by 90 degrees.
+- Resize the current working copy so its longest edge is at most 2048 pixels.
+- Reset the working state to the selected source.
+- Share/export the current output through Android's system share sheet.
+
+The selected source is not overwritten. Transformations create new cache files. Sharing hands the current file to Android's Sharesheet; the user chooses a compatible destination. This initial slice does not promise a dedicated gallery-save flow, durable project library, batch operations, crop controls, filters, metadata editing or RAW/DNG support.
 
 ## Photo Lab review boundary
 
@@ -46,24 +58,9 @@ Runtime foundation:
 - EAS Build for cloud Android builds.
 - Expo managed workflow initially; native code only when a validated use case requires it.
 
-Proposed layers:
-- app/: routes and screen composition.
-- src/features/: user-facing feature modules.
-- src/components/: shared presentation components.
-- src/domain/: pure business rules and processing contracts.
-- src/platform/: Android and Expo adapters.
-- src/storage/: project state, edit history and file references.
-- src/theme/: design tokens and shared visual rules.
+The initial Image Operations prototype uses SDK-aligned Expo modules for picking, deterministic image manipulation and sharing. This is a bounded prototype choice, not a conclusion that these APIs satisfy every future Photo Lab or batch-processing requirement.
 
-The initial repository implements the app shell, theme tokens and workspace catalogue. M1 adds local benchmark preparation tooling; it does not yet implement in-app image processing.
-
-### Image pipeline requirements
-
-The eventual pipeline must make explicit source URI ownership, dimensions and orientation, colour metadata, working representation and memory cost, deterministic processing order, preview/full-resolution execution, output format and destination, cancellation and cleanup.
-
-Screens should depend on a stable application-facing contract rather than a specific rendering engine. The engine decision comes after feasibility benchmarks.
-
-See [M1 Image Pipeline Feasibility](IMAGE_PIPELINE_FEASIBILITY.md) for the test protocol and candidate matrix.
+See [M1 Image Pipeline Feasibility](IMAGE_PIPELINE_FEASIBILITY.md) for the candidate comparison and physical-device measurement plan.
 
 ### File safety
 
@@ -99,7 +96,11 @@ See [M1 Image Pipeline Feasibility](IMAGE_PIPELINE_FEASIBILITY.md) for the test 
 - [ ] Record an architecture decision before selecting an engine.
 
 ### M2 — First image-operations slice
-Candidate scope, subject to M1: pick an image, inspect it, generate a bounded preview, implement one deterministic transform, export to a user-selected destination and prevent accidental overwrite.
+- [x] Initial single-image picker, preview, rotate, bounded resize, reset and share/export prototype (pending physical-device verification).
+- [ ] Verify picker behavior across target Android versions and image formats.
+- [ ] Measure large-image memory, latency and output fidelity.
+- [ ] Add durable export destination and collision-safe filenames.
+- [ ] Add automated behavior tests and error-state coverage.
 
 ### M3 — Photo Lab decision and prototype
 Review scope first. Then define the edit model and snapshots, prototype a small set of tonal/colour adjustments, compare preview and export parity, and decide which advanced tools belong in which release.
