@@ -1,10 +1,11 @@
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import type { WorkspaceDefinition } from "@/features/home/workspaces";
 import { colors, radii, spacing } from "@/theme/tokens";
 
 type WorkspaceCardProps = {
   workspace: WorkspaceDefinition;
+  onPress?: () => void;
 };
 
 function getStatusStyle(status: WorkspaceDefinition["status"]) {
@@ -17,10 +18,17 @@ function getStatusStyle(status: WorkspaceDefinition["status"]) {
   return { backgroundColor: colors.statusPlanned, color: colors.muted };
 }
 
-export function WorkspaceCard({ workspace }: WorkspaceCardProps) {
+export function WorkspaceCard({ workspace, onPress }: WorkspaceCardProps) {
   const statusStyle = getStatusStyle(workspace.status);
   return (
-    <View style={styles.card}>
+    <Pressable
+      style={({ pressed }) => [styles.card, pressed && onPress ? styles.cardPressed : null]}
+      onPress={onPress}
+      disabled={!onPress}
+      accessibilityRole={onPress ? "button" : undefined}
+      accessibilityState={{ disabled: !onPress }}
+      accessibilityLabel={onPress ? `Open ${workspace.title}` : `${workspace.title}, not available yet`}
+    >
       <View style={styles.cardTop}>
         <Text style={styles.index}>{workspace.index}</Text>
         <View style={[styles.status, { backgroundColor: statusStyle.backgroundColor }]}>
@@ -33,9 +41,9 @@ export function WorkspaceCard({ workspace }: WorkspaceCardProps) {
       </View>
       <View style={styles.cardBottom}>
         <View style={styles.rule} />
-        <Text style={styles.arrow} accessibilityLabel="Not available yet">↗</Text>
+        <Text style={styles.arrow} accessibilityElementsHidden>{onPress ? "↗" : "·"}</Text>
       </View>
-    </View>
+    </Pressable>
   );
 }
 
@@ -45,6 +53,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.md, backgroundColor: colors.surface,
     borderWidth: 1, borderColor: colors.line, justifyContent: "space-between"
   },
+  cardPressed: { opacity: 0.82, borderColor: colors.inkSoft },
   cardTop: {
     minHeight: 25, flexDirection: "row", alignItems: "center",
     justifyContent: "space-between", gap: spacing.xs

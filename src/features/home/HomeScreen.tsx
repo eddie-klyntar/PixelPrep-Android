@@ -1,4 +1,5 @@
 import Constants from "expo-constants";
+import { useRouter } from "expo-router";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -7,6 +8,8 @@ import { workspaces } from "@/features/home/workspaces";
 import { colors, radii, spacing } from "@/theme/tokens";
 
 export default function HomeScreen() {
+  const router = useRouter();
+
   return (
     <SafeAreaView style={styles.screen} edges={["top", "right", "bottom", "left"]}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
@@ -18,7 +21,7 @@ export default function HomeScreen() {
           </View>
           <View style={styles.headerSpacer} />
           <View style={styles.versionTag}>
-            <Text style={styles.versionText}>{Constants.expoConfig?.version ?? "0.1.1"}</Text>
+            <Text style={styles.versionText}>{Constants.expoConfig?.version ?? "0.2.0"}</Text>
           </View>
         </View>
 
@@ -32,8 +35,8 @@ export default function HomeScreen() {
             A focused creative workbench for preparing, refining and organising the things you make.
           </Text>
           <View style={styles.heroFooter}>
-            <Text style={styles.heroFooterLabel}>PROJECT FOUNDATION</Text>
-            <Text style={styles.heroFooterValue}>MILESTONE 00 / 04</Text>
+            <Text style={styles.heroFooterLabel}>FIRST WORKSPACE</Text>
+            <Text style={styles.heroFooterValue}>MILESTONE 01 / 04</Text>
           </View>
         </View>
 
@@ -47,7 +50,11 @@ export default function HomeScreen() {
 
         <View style={styles.grid}>
           {workspaces.map((workspace) => (
-            <WorkspaceCard key={workspace.id} workspace={workspace} />
+            <WorkspaceCard
+              key={workspace.id}
+              workspace={workspace}
+              onPress={workspace.id === "image-operations" ? () => router.push("/image-operations") : undefined}
+            />
           ))}
         </View>
 
@@ -56,14 +63,14 @@ export default function HomeScreen() {
           <View style={styles.noteCopy}>
             <Text style={styles.noteTitle}>Built to work locally.</Text>
             <Text style={styles.noteDescription}>
-              Your assets stay yours. Cloud services are not required for the core workflow.
+              Your assets stay yours. Image operations run on this device; no upload is required.
             </Text>
           </View>
         </View>
 
         <View style={styles.footer}>
           <Text style={styles.footerText}>PIXELPREP MOBILE</Text>
-          <Text style={styles.footerText}>FOUNDATION BUILD · M0</Text>
+          <Text style={styles.footerText}>IMAGE OPERATIONS · M1</Text>
         </View>
       </ScrollView>
     </SafeAreaView>
