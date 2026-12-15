@@ -1,4 +1,6 @@
+import Constants from "expo-constants";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 import { WorkspaceCard } from "@/components/WorkspaceCard";
 import { workspaces } from "@/features/home/workspaces";
@@ -6,7 +8,7 @@ import { colors, radii, spacing } from "@/theme/tokens";
 
 export default function HomeScreen() {
   return (
-    <View style={styles.screen}>
+    <SafeAreaView style={styles.screen} edges={["top", "right", "bottom", "left"]}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
           <View style={styles.brandMark}><View style={styles.brandMarkInner} /></View>
@@ -15,7 +17,9 @@ export default function HomeScreen() {
             <Text style={styles.brandEdition}>MOBILE WORKSHOP</Text>
           </View>
           <View style={styles.headerSpacer} />
-          <View style={styles.versionTag}><Text style={styles.versionText}>0.1.0</Text></View>
+          <View style={styles.versionTag}>
+            <Text style={styles.versionText}>{Constants.expoConfig?.version ?? "0.1.1"}</Text>
+          </View>
         </View>
 
         <View style={styles.hero}>
@@ -62,7 +66,7 @@ export default function HomeScreen() {
           <Text style={styles.footerText}>FOUNDATION BUILD · M0</Text>
         </View>
       </ScrollView>
-    </View>
+    </SafeAreaView>
   );
 }
 

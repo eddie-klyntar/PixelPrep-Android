@@ -1,6 +1,6 @@
 # PixelPrep Mobile — Project Guide
 
-**Status:** Initial foundation. Feature scope is staged and must be reviewed as it advances.
+**Status:** M0 foundation has been built and installed on a physical Android device. The 0.1.1 update addresses a system-bar/safe-area issue observed during the first phone test. M1 feasibility work follows this correction.
 
 ## Product definition
 
@@ -19,7 +19,7 @@ Principles:
 
 The original PixelPrep desktop repository remains separate and unchanged. This repository is a new Android implementation with its own architecture and release cadence.
 
-Do not copy Wails services, Windows APIs or desktop UI into the Android app. Reuse product principles and validated domain rules only when they are platform-independent. Record mobile-specific scope changes explicitly.
+Do not copy Wails services, Windows APIs or desktop UI into the Android app. Reuse product principles and portable domain rules where appropriate, but do not assume desktop services or Windows-specific implementations can be reused.
 
 ## Workspace status in the initial UI
 
@@ -79,9 +79,10 @@ Screens should depend on a stable application-facing contract rather than a spec
 - [x] Strict TypeScript baseline and native home shell.
 - [x] Product and architecture documentation.
 - [x] EAS profiles and GitHub Actions validation.
-- [ ] Install dependencies and generate the npm lockfile.
-- [ ] Run local Expo validation and Android export.
-- [ ] Verify an EAS preview APK on a physical device.
+- [x] Install dependencies and generate the npm lockfile.
+- [x] Run local Expo validation and Android export.
+- [x] Produce and install an EAS preview APK on a physical Android device.
+- [ ] Retest Android system-bar/safe-area layout after the 0.1.1 correction.
 
 ### M1 — Image pipeline feasibility
 - [ ] Create JPEG, PNG, WebP, large-image and orientation test fixtures.

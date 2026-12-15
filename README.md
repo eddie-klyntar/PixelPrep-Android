@@ -4,7 +4,7 @@
 
 PixelPrep Mobile is a native Android application built with Expo, React Native and TypeScript. It is a separate mobile implementation in the broader PixelPrep project family, with its own architecture, delivery cadence and platform-specific decisions.
 
-> **Project status:** Foundation bootstrap (M0). The app shell is established; image-processing capabilities are not yet implemented.
+> **Project status:** M0 foundation APK has been installed and launched on a physical Android device. Version 0.1.1 addresses the reported Android system-bar/safe-area overlap. M1 image-pipeline feasibility is the next development milestone.
 
 ## Product direction
 
@@ -28,6 +28,7 @@ The mobile product shares the original PixelPrep project's principles, but it is
 - Expo Router
 - EAS Build configuration
 - GitHub Actions validation and Android preview APK workflows
+- Root-level safe-area provider and safe-area-aware home screen
 
 The initial screen is a product shell, not a claim that the listed workspaces are already functional.
 
