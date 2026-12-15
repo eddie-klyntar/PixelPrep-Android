@@ -21,3 +21,7 @@ Thumbs.db
 npm-debug.log*
 yarn-debug.log*
 pnpm-debug.log*
+
+# Local M1 benchmark images may contain private or personal source assets.
+/benchmarks/fixtures/*
+!/benchmarks/fixtures/README.md

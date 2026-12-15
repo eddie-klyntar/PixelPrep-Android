@@ -20,3 +20,10 @@ Use Expo SDK 59, React Native 0.89, React 19.3, TypeScript and Expo Router, with
 - **Date:** 2026-12-14
 
 Treat Photo Lab as a distinct mobile workspace and evaluate it through a limited prototype. Do not assume parity with Lightroom or Snapseed, and do not promise RAW/DNG, selective masks or any specific rendering engine. The product owner must approve the first-release feature list and edit model before production implementation. Research and disposable feasibility spikes are permitted while the proposal is under review.
+
+## 0004 — Image-pipeline feasibility before engine selection
+
+- **Status:** Accepted for M1 evaluation; no engine selected
+- **Date:** 2026-12-15
+
+Begin M1 with a reproducible local fixture corpus and a dependency-free header inspector. Keep fixture images local and ignored by Git. Compare display/loading and transformation responsibilities separately. Do not select Expo ImageManipulator, Expo Image, Skia or custom Android-native processing until measurements on physical Android devices support the choice. No production image-processing dependency is added by this decision.

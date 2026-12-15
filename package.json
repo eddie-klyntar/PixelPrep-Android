@@ -11,7 +11,9 @@
     "android": "expo start --android",
     "typecheck": "tsc --noEmit",
     "check:expo": "expo install --check",
-    "export:android": "expo export --platform android"
+    "export:android": "expo export --platform android",
+    "test:unit": "node --test scripts/image-fixture-inspector.test.mjs",
+    "inspect:image-fixtures": "node scripts/image-fixture-inspector.mjs"
   },
   "dependencies": {
     "expo": "~59.0.0",
@@ -23,7 +25,6 @@
     "react": "19.3.0",
     "react-native": "0.89.0",
     "react-native-safe-area-context": "~5.11.1",
-    "react-native-screens": "~4.31.0",
     "react-dom": "19.3.0"
   },
   "devDependencies": {
